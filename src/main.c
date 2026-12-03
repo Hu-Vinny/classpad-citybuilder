@@ -75,7 +75,7 @@ int main(void) {
                     }
                 }
             }
-            ev = pollevent_timeout(0);
+            ev = pollevent();
         }
     }
 }
