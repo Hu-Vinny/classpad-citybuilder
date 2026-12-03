@@ -1,0 +1,21 @@
+name: Build ClassPad HH3
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/therainbowphoenix/gint-docker:main
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build HH3
+        run: |
+          if [ ! -f CMakeLists.txt ]; then
+            fxsdk new .
+          fi
+          fxsdk build-cp
+      - name: Upload HH3 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: citybuilder-hh3
+          path: "*.hh3"
