@@ -137,6 +137,7 @@ static void draw_iso_tile(int r, int c, int cx, int ty) {
     else if (t == T_ZONE_I) {
         draw_iso_outline(cx, ty, C_RGB(30, 26, 6));
         if (d >= 1) {
+            int h = 14 + d * 6;
             draw_iso_box(cx, ty, 3, h, C_RGB(18, 16, 12), C_RGB(22, 19, 14), C_RGB(13, 11, 8));
             draw_iso_box(cx - 4, ty - h, 12, 8, C_RGB(12, 12, 12), C_RGB(16, 16, 16), C_RGB(9, 9, 9));
         }
