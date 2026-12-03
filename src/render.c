@@ -47,21 +47,29 @@ static void draw_iso_outline(int cx, int ty, color_t col) {
 static void draw_iso_box(int cx, int ty, int inset, int h, color_t top_c, color_t left_c, color_t right_c) {
     int hw = (ISO_W / 2) - inset;
     int hh = (ISO_H / 2) - (inset / 2);
+    if (hw < 1) hw = 1;
+    if (hh < 1) hh = 1;
+
+    /* Top vertex of the building's ground footprint */
     int base_y = ty + (inset / 2);
 
+    /* Left wall: slopes down-right from (-hw, base_y + hh) to (0, base_y + 2*hh) */
     for (int x = -hw; x <= 0; x++) {
-        int y_off = hh + (x * hh) / (hw > 0 ? hw : 1);
-        dline(cx + x, base_y + y_off - h, cx + x, base_y + y_off, left_c);
-    }
-    for (int x = 1; x <= hw; x++) {
-        int y_off = hh - (x * hh) / (hw > 0 ? hw : 1);
-        dline(cx + x, base_y + y_off - h, cx + x, base_y + y_off, right_c);
+        int y_bot = base_y + 2 * hh + (x * hh) / hw;
+        dline(cx + x, y_bot - h, cx + x, y_bot, left_c);
     }
 
+    /* Right wall: slopes up-right from (0, base_y + 2*hh) to (+hw, base_y + hh) */
+    for (int x = 1; x <= hw; x++) {
+        int y_bot = base_y + 2 * hh - (x * hh) / hw;
+        dline(cx + x, y_bot - h, cx + x, y_bot, right_c);
+    }
+
+    /* Roof diamond: sits flush on top of the extruded walls */
     int roof_ty = base_y - h;
     int roof_h = hh * 2;
-    for (int dy = 0; dy < roof_h; dy++) {
-        int rw = (dy < hh) ? ((dy * hw) / (hh > 0 ? hh : 1)) : (((roof_h - 1 - dy) * hw) / (hh > 0 ? hh : 1));
+    for (int dy = 0; dy <= roof_h; dy++) {
+        int rw = (dy <= hh) ? ((dy * hw) / hh) : (((roof_h - dy) * hw) / hh);
         dline(cx - rw, roof_ty + dy, cx + rw, roof_ty + dy, top_c);
     }
 }
@@ -122,15 +130,15 @@ static void draw_iso_tile(int r, int c, int cx, int ty) {
             draw_iso_box(cx, ty, 3, 20, C_RGB(12, 24, 31), C_RGB(10, 20, 30), C_RGB(6, 12, 20));
         } else if (d >= 3) {
             draw_iso_box(cx, ty, 3, 36, C_RGB(18, 29, 31), C_RGB(10, 22, 31), C_RGB(5, 13, 22));
-            draw_iso_box(cx, ty - 32, 8, 8, C_RGB(24, 31, 31), C_RGB(14, 26, 31), C_RGB(8, 16, 24));
+            draw_iso_box(cx, ty - 36, 8, 8, C_RGB(24, 31, 31), C_RGB(14, 26, 31), C_RGB(8, 16, 24));
             dline(cx, ty - 42, cx, ty - 34, C_WHITE);
         }
     }
     else if (t == T_ZONE_I) {
         draw_iso_outline(cx, ty, C_RGB(30, 26, 6));
         if (d >= 1) {
-            draw_iso_box(cx, ty, 3, 10 + d * 3, C_RGB(18, 16, 12), C_RGB(22, 19, 14), C_RGB(13, 11, 8));
-            draw_iso_box(cx - 4, ty - 6, 12, 10, C_RGB(12, 12, 12), C_RGB(16, 16, 16), C_RGB(9, 9, 9));
+            draw_iso_box(cx, ty, 3, h, C_RGB(18, 16, 12), C_RGB(22, 19, 14), C_RGB(13, 11, 8));
+            draw_iso_box(cx - 4, ty - h, 12, 8, C_RGB(12, 12, 12), C_RGB(16, 16, 16), C_RGB(9, 9, 9));
         }
     }
     else if (t == T_POWER) {
