@@ -519,8 +519,11 @@ int main(void) {
             dirty = false;
         }
 
-        key_event_t ev = pollevent();
-        while (ev.type != KEYEV_NONE) {
+        key_event_t ev;
+        do {
+            ev = pollevent();
+            if (ev.type == KEYEV_NONE) break;
+
             if (ev.type == KEYEV_DOWN) {
                 if (ev.key == KEY_EXIT || ev.key == KEY_CLEAR) {
                     if (tid >= 0) timer_stop(tid);
@@ -534,28 +537,26 @@ int main(void) {
                 if (ev.key == KEY_MINUS && tax_rate > 1) { tax_rate--; run_simulation(false); dirty = true; }
                 if (ev.key >= KEY_0 && ev.key <= KEY_8) { tool = ev.key - KEY_0; dirty = true; }
                 if (ev.key == KEY_EXE) { apply_tool(cur_y, cur_x); dirty = true; }
-                }
-                else if (ev.type == KEYEV_TOUCH_DOWN || ev.type == KEYEV_TOUCH_DRAG) {
-                    if (ev.y >= HUD_BOT + 34) {
-                        int idx = (ev.x - 3) / 35;
-                        if (idx >= 0 && idx < TOOL_COUNT && tool != idx) {
-                            tool = idx;
-                            dirty = true;
-                        }
-                    }
-                    else if (ev.y >= HUD_TOP && ev.y < HUD_BOT) {
-                        int c = cam_x + (ev.x / TILE);
-                        int r = cam_y + ((ev.y - HUD_TOP) / TILE);
-                        if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
-                            cur_x = c;
-                            cur_y = r;
-                            apply_tool(r, c);
-                            dirty = true;
-                        }
-                    }
-                }
-                ev = pollevent_timeout(0);
             }
-        }
+            else if (ev.type == KEYEV_TOUCH_DOWN || ev.type == KEYEV_TOUCH_DRAG) {
+                if (ev.y >= HUD_BOT + 34) {
+                    int idx = (ev.x - 3) / 35;
+                    if (idx >= 0 && idx < TOOL_COUNT && tool != idx) {
+                        tool = idx;
+                        dirty = true;
+                    }
+                }
+                else if (ev.y >= HUD_TOP && ev.y < HUD_BOT) {
+                    int c = cam_x + (ev.x / TILE);
+                    int r = cam_y + ((ev.y - HUD_TOP) / TILE);
+                    if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+                        cur_x = c;
+                        cur_y = r;
+                        apply_tool(r, c);
+                        dirty = true;
+                    }
+                }
+            }
+        } while (ev.type != KEYEV_NONE);
     }
 }
