@@ -10,9 +10,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build HH3
         run: |
-          cp src/main.c /tmp/game_main.c
+          cp -r src /tmp/game_src
           fxsdk new . --force || fxsdk new .
-          cp /tmp/game_main.c src/main.c
+          rm -rf src && cp -r /tmp/game_src src
           fxsdk build-cp
       - name: Upload HH3 Artifact
         uses: actions/upload-artifact@v4
