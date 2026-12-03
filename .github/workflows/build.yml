@@ -10,9 +10,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build HH3
         run: |
-          if [ ! -f CMakeLists.txt ]; then
-            fxsdk new .
-          fi
+          cp src/main.c /tmp/game_main.c
+          fxsdk new . --force || fxsdk new .
+          cp /tmp/game_main.c src/main.c
           fxsdk build-cp
       - name: Upload HH3 Artifact
         uses: actions/upload-artifact@v4
