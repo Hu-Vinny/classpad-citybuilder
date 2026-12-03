@@ -13,6 +13,7 @@ jobs:
           cp -r src /tmp/game_src
           fxsdk new . --force || fxsdk new .
           rm -rf src && cp -r /tmp/game_src src
+          sed -i 's|src/main.c|src/main.c src/sim.c src/render.c|g' CMakeLists.txt
           fxsdk build-cp
       - name: Upload HH3 Artifact
         uses: actions/upload-artifact@v4
