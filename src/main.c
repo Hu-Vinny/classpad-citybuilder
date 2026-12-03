@@ -277,62 +277,61 @@ int main(void) {
     int last_touch_x = -1, last_touch_y = -1;
     bool dragging = false;
 
+        bool dirty = true;
+
     while (1) {
         if (tick_flag) {
             tick_flag = false;
             day++;
             cash += net_income;
             if (cash < 0) cash = 0;
+            dirty = true;
         }
 
-        draw_ui();
+        if (dirty) {
+            draw_ui();
+            dirty = false;
+        }
 
         key_event_t ev = pollevent();
-        if (ev.type == KEYEV_DOWN) {
-            if (ev.key == KEY_EXIT || ev.key == KEY_CLEAR) break;
-            if (ev.key == KEY_LEFT && cur_x > 0) { cur_x--; keep_cursor_in_view(); }
-            if (ev.key == KEY_RIGHT && cur_x < COLS - 1) { cur_x++; keep_cursor_in_view(); }
-            if (ev.key == KEY_UP && cur_y > 0) { cur_y--; keep_cursor_in_view(); }
-            if (ev.key == KEY_DOWN && cur_y < ROWS - 1) { cur_y++; keep_cursor_in_view(); }
-            if (ev.key == KEY_0) selected_tool = T_GRASS;
-            if (ev.key == KEY_1) selected_tool = T_ROAD;
-            if (ev.key == KEY_2) selected_tool = T_HOUSE;
-            if (ev.key == KEY_3) selected_tool = T_SHOP;
-            if (ev.key == KEY_4) selected_tool = T_POWER;
-            if (ev.key == KEY_5) selected_tool = T_PARK;
-            if (ev.key == KEY_EXE) place_at(cur_y, cur_x);
-        }
-        if (ev.type == KEYEV_TOUCH_DOWN) {
-            last_touch_x = ev.x;
-            last_touch_y = ev.y;
-            dragging = false;
-
-            if (ev.y >= HUD_BOT + 20) {
-                int idx = (ev.x - 5) / 52;
-                if (idx >= 0 && idx < 6) selected_tool = idx;
+        while (ev.type != KEYEV_NONE) {
+            if (ev.type == KEYEV_DOWN) {
+                if (ev.key == KEY_EXIT || ev.key == KEY_CLEAR) {
+                    if (timer_id >= 0) timer_stop(timer_id);
+                    return 1;
+                }
+                if (ev.key == KEY_LEFT && cur_x > 0) { cur_x--; keep_cursor_in_view(); dirty = true; }
+                if (ev.key == KEY_RIGHT && cur_x < COLS - 1) { cur_x++; keep_cursor_in_view(); dirty = true; }
+                if (ev.key == KEY_UP && cur_y > 0) { cur_y--; keep_cursor_in_view(); dirty = true; }
+                if (ev.key == KEY_DOWN && cur_y < ROWS - 1) { cur_y++; keep_cursor_in_view(); dirty = true; }
+                if (ev.key == KEY_0) { selected_tool = T_GRASS; dirty = true; }
+                if (ev.key == KEY_1) { selected_tool = T_ROAD; dirty = true; }
+                if (ev.key == KEY_2) { selected_tool = T_HOUSE; dirty = true; }
+                if (ev.key == KEY_3) { selected_tool = T_SHOP; dirty = true; }
+                if (ev.key == KEY_4) { selected_tool = T_POWER; dirty = true; }
+                if (ev.key == KEY_5) { selected_tool = T_PARK; dirty = true; }
+                if (ev.key == KEY_EXE) { place_at(cur_y, cur_x); dirty = true; }
             }
-        }
-        if (ev.type == KEYEV_TOUCH_DRAG) {
-            int dx = ev.x - last_touch_x;
-            int dy = ev.y - last_touch_y;
-            if (dx > 18 || dx < -18 || dy > 18 || dy < -18) {
-                dragging = true;
-                if (dx > 18 && cam_x > 0) { cam_x--; last_touch_x = ev.x; }
-                if (dx < -18 && cam_x < COLS - (SCREEN_W / TILE)) { cam_x++; last_touch_x = ev.x; }
-                if (dy > 18 && cam_y > 0) { cam_y--; last_touch_y = ev.y; }
-                if (dy < -18 && cam_y < ROWS - ((HUD_BOT - HUD_TOP) / TILE)) { cam_y++; last_touch_y = ev.y; }
-            }
-        }
-        if (ev.type == KEYEV_TOUCH_UP) {
-            if (!dragging && ev.y >= HUD_TOP && ev.y < HUD_BOT) {
-                int c = cam_x + (ev.x / TILE);
-                int r = cam_y + ((ev.y - HUD_TOP) / TILE);
-                if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
-                    cur_x = c;
-                    cur_y = r;
-                    place_at(r, c);
+            else if (ev.type == KEYEV_TOUCH_DOWN || ev.type == KEYEV_TOUCH_DRAG) {
+                if (ev.y >= HUD_BOT + 20) {
+                    int idx = (ev.x - 5) / 52;
+                    if (idx >= 0 && idx < 6 && selected_tool != idx) {
+                        selected_tool = idx;
+                        dirty = true;
+                    }
+                }
+                else if (ev.y >= HUD_TOP && ev.y < HUD_BOT) {
+                    int c = cam_x + (ev.x / TILE);
+                    int r = cam_y + ((ev.y - HUD_TOP) / TILE);
+                    if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+                        cur_x = c;
+                        cur_y = r;
+                        place_at(r, c);
+                        dirty = true;
+                    }
                 }
             }
+            ev = pollevent_timeout(0);
         }
     }
 
