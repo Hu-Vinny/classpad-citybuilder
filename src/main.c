@@ -363,30 +363,22 @@ static void draw_iso_tile(int r, int c, int cx, int ty) {
         int elev = (t == T_BRIDGE) ? 3 : 0;
         fill_iso_diamond(cx, ty - elev, C_RGB(9, 9, 10));
         if (t == T_BRIDGE) {
-            /* Bridge side rails */
             dline(cx - 14, ty + 5, cx, ty + 12, C_RGB(22, 16, 10));
             dline(cx, ty + 12, cx + 14, ty + 5, C_RGB(22, 16, 10));
         }
-        /* Connective yellow centerlines */
-        int n_r, n_c;
-        world_to_view(r, c, &n_r, &n_c);
         dpixel(cx, ty + 8 - elev, C_RGB(30, 26, 6));
         if (r > 0 && is_road_or_bridge(grid[r-1][c])) dline(cx, ty + 8 - elev, cx - 8 + (rotation%2)*16, ty + 4 - elev, C_WHITE);
         if (r < ROWS-1 && is_road_or_bridge(grid[r+1][c])) dline(cx, ty + 8 - elev, cx + 8 - (rotation%2)*16, ty + 12 - elev, C_WHITE);
         if (c > 0 && is_road_or_bridge(grid[r][c-1])) dline(cx, ty + 8 - elev, cx + 8 - ((rotation+1)%2)*16, ty + 4 - elev, C_WHITE);
         if (c < COLS-1 && is_road_or_bridge(grid[r][c+1])) dline(cx, ty + 8 - elev, cx - 8 + ((rotation+1)%2)*16, ty + 12 - elev, C_WHITE);
-    }
-    /* Residential 2.5D Buildings */
-    else if (t == T_ZONE_R) {
+    } else if (t == T_ZONE_R) {
         draw_iso_outline(cx, ty, C_RGB(6, 28, 6));
-        if (d == 1) {
-            draw_iso_box(cx, ty, 5, 7, C_RGB(24, 8, 8), C_RGB(26, 24, 20), C_RGB(18, 16, 14));
-        } else if (d == 2) {
+        if (d == 1) draw_iso_box(cx, ty, 5, 7, C_RGB(24, 8, 8), C_RGB(26, 24, 20), C_RGB(18, 16, 14));
+        else if (d == 2) {
             draw_iso_box(cx, ty, 4, 16, C_RGB(22, 18, 14), C_RGB(26, 23, 19), C_RGB(17, 15, 12));
             dpixel(cx - 5, ty + 2, C_RGB(31, 29, 10));
             dpixel(cx + 5, ty + 2, C_RGB(31, 29, 10));
         } else if (d >= 3) {
-            /* Tall residential tower */
             draw_iso_box(cx, ty, 3, 28, C_RGB(25, 25, 28), C_RGB(22, 22, 25), C_RGB(14, 14, 17));
             for (int wy = -16; wy <= 4; wy += 5) {
                 dpixel(cx - 6, ty + wy, C_RGB(31, 29, 12));
@@ -394,55 +386,40 @@ static void draw_iso_tile(int r, int c, int cx, int ty) {
                 dpixel(cx + 4, ty + wy + 1, C_RGB(31, 29, 12));
             }
         }
-    }
-    /* Commercial 2.5D Skyscrapers (SC3000 style) */
-    else if (t == T_ZONE_C) {
+    } else if (t == T_ZONE_C) {
         draw_iso_outline(cx, ty, C_RGB(6, 16, 31));
-        if (d == 1) {
-            draw_iso_box(cx, ty, 4, 8, C_RGB(8, 22, 31), C_RGB(12, 18, 28), C_RGB(7, 11, 18));
-        } else if (d == 2) {
-            draw_iso_box(cx, ty, 3, 20, C_RGB(12, 24, 31), C_RGB(10, 20, 30), C_RGB(6, 12, 20));
-        } else if (d >= 3) {
-            /* Glass Skyscraper + Spire */
+        if (d == 1) draw_iso_box(cx, ty, 4, 8, C_RGB(8, 22, 31), C_RGB(12, 18, 28), C_RGB(7, 11, 18));
+        else if (d == 2) draw_iso_box(cx, ty, 3, 20, C_RGB(12, 24, 31), C_RGB(10, 20, 30), C_RGB(6, 12, 20));
+        else if (d >= 3) {
             draw_iso_box(cx, ty, 3, 36, C_RGB(18, 29, 31), C_RGB(10, 22, 31), C_RGB(5, 13, 22));
             draw_iso_box(cx, ty - 32, 8, 8, C_RGB(24, 31, 31), C_RGB(14, 26, 31), C_RGB(8, 16, 24));
             dline(cx, ty - 42, cx, ty - 34, C_WHITE);
         }
-    }
-    /* Industrial 2.5D Factories */
-    else if (t == T_ZONE_I) {
+    } else if (t == T_ZONE_I) {
         draw_iso_outline(cx, ty, C_RGB(30, 26, 6));
         if (d >= 1) {
             draw_iso_box(cx, ty, 3, 10 + d * 3, C_RGB(18, 16, 12), C_RGB(22, 19, 14), C_RGB(13, 11, 8));
-            /* Smokestack */
             draw_iso_box(cx - 4, ty - 6, 12, 10, C_RGB(12, 12, 12), C_RGB(16, 16, 16), C_RGB(9, 9, 9));
         }
-    }
-    else if (t == T_POWER) {
+    } else if (t == T_POWER) {
         draw_iso_box(cx, ty, 2, 14, C_RGB(22, 22, 24), C_RGB(18, 18, 20), C_RGB(11, 11, 13));
         draw_iso_box(cx + 3, ty - 8, 10, 12, C_RGB(28, 28, 30), C_RGB(24, 24, 26), C_RGB(15, 15, 17));
         dpixel(cx - 5, ty + 3, C_RGB(31, 26, 0));
-    }
-    else if (t == T_WATER_TWR) {
+    } else if (t == T_WATER_TWR) {
         dline(cx - 4, ty + 8, cx - 2, ty - 2, C_RGB(20, 20, 22));
         dline(cx + 4, ty + 8, cx + 2, ty - 2, C_RGB(20, 20, 22));
         draw_iso_box(cx, ty - 6, 8, 8, C_RGB(14, 26, 31), C_RGB(8, 20, 31), C_RGB(4, 12, 22));
-    }
-    else if (t == T_POLICE) {
+    } else if (t == T_POLICE) {
         draw_iso_box(cx, ty, 3, 12, C_RGB(10, 18, 31), C_RGB(8, 14, 28), C_RGB(5, 8, 18));
         dpixel(cx, ty - 6, C_RGB(12, 26, 31));
-    }
-    else if (t == T_PARK) {
+    } else if (t == T_PARK) {
         draw_iso_box(cx - 4, ty + 2, 12, 5, C_RGB(4, 22, 4), C_RGB(2, 16, 2), C_RGB(1, 11, 1));
         draw_iso_box(cx + 4, ty + 3, 12, 6, C_RGB(4, 24, 4), C_RGB(2, 18, 2), C_RGB(1, 12, 1));
         fill_iso_diamond(cx, ty + 6, C_RGB(8, 22, 31));
     }
 
-    /* Missing Power/Road warning dot */
     if (t == T_ZONE_R || t == T_ZONE_C || t == T_ZONE_I) {
-        if (!powered[r][c] || !road_ok[r][c]) {
-            drect(cx - 2, ty - 4, cx + 2, ty, C_RED);
-        }
+        if (!powered[r][c] || !road_ok[r][c]) drect(cx - 2, ty - 4, cx + 2, ty, C_RED);
     }
 }
 
@@ -461,7 +438,6 @@ static void draw_rci_bars(int x, int y) {
 static void draw_ui(void) {
     dclear(C_RGB(3, 5, 8));
 
-    /* Painter's algorithm: render back-to-front by (vr + vc) diagonal */
     for (int diag = 0; diag < ROWS + COLS - 1; diag++) {
         for (int vr = 0; vr < ROWS; vr++) {
             int vc = diag - vr;
@@ -475,13 +451,10 @@ static void draw_ui(void) {
 
             draw_iso_tile(r, c, cx, ty);
 
-            if (r == cur_y && c == cur_x) {
-                draw_iso_outline(cx, ty, C_WHITE);
-            }
+            if (r == cur_y && c == cur_x) draw_iso_outline(cx, ty, C_WHITE);
         }
     }
 
-    /* Top SC3000 Header */
     drect(0, 0, SCREEN_W - 1, HUD_TOP - 1, C_RGB(4, 6, 10));
     dline(0, HUD_TOP - 1, SCREEN_W - 1, HUD_TOP - 1, C_RGB(14, 18, 24));
 
@@ -492,7 +465,6 @@ static void draw_ui(void) {
 
     draw_rci_bars(282, 10);
 
-    /* Bottom News Ticker + Tool Grid */
     drect(0, HUD_BOT, SCREEN_W - 1, SCREEN_H - 1, C_RGB(4, 6, 10));
     dline(0, HUD_BOT, SCREEN_W - 1, HUD_BOT, C_RGB(14, 18, 24));
 
@@ -531,7 +503,6 @@ static void apply_tool(int r, int c) {
         return;
     }
 
-    /* Build bridge when placing road over water */
     if (tool == TOOL_ROAD && grid[r][c] == T_WATER_TILE && cash >= cost) {
         cash -= cost;
         grid[r][c] = T_BRIDGE;
@@ -613,16 +584,14 @@ int main(void) {
                 if (ev.key == KEY_MINUS && tax_rate > 1)  { tax_rate--; run_simulation(false); dirty = true; }
                 if (ev.key >= KEY_0 && ev.key <= KEY_8)   { tool = ev.key - KEY_0; dirty = true; }
                 if (ev.key == KEY_EXE) { apply_tool(cur_y, cur_x); dirty = true; }
-            }
-            else if (ev.type == KEYEV_TOUCH_DOWN || ev.type == KEYEV_TOUCH_DRAG) {
+            } else if (ev.type == KEYEV_TOUCH_DOWN || ev.type == KEYEV_TOUCH_DRAG) {
                 if (ev.y >= HUD_BOT + 34) {
                     int idx = (ev.x - 3) / 35;
                     if (idx >= 0 && idx < TOOL_COUNT && tool != idx) {
                         tool = idx;
                         dirty = true;
                     }
-                }
-                else if (ev.y >= HUD_TOP && ev.y < HUD_BOT) {
+                } else if (ev.y >= HUD_TOP && ev.y < HUD_BOT) {
                     int r, c;
                     if (screen_to_world(ev.x, ev.y, &r, &c)) {
                         cur_x = c;
@@ -632,7 +601,7 @@ int main(void) {
                     }
                 }
             }
-            ev = pollevent_timeout(0);
+            ev = pollevent();
         }
     }
 }
